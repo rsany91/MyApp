@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Friend Village - Personal AI Hub</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-icon">🏡</span>
+          <div>
+            <h1>Friend Village</h1>
+            <small>Personal AI Workspace</small>
+          </div>
+        </div>
+        <button class="icon-btn" id="openSettingsBtn" title="Settings & API Keys">⚙️</button>
+      </div>
+
+      <div class="chat-list-section">
+        <div class="section-title">গ্রুপ চ্যাট (Groups)</div>
+        <div id="groupList" class="chat-list"></div>
+
+        <div class="section-title">ব্যক্তিগত চ্যাট (Friends)</div>
+        <div id="dmList" class="chat-list"></div>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="chat-main">
+      <header class="chat-header">
+        <div class="header-left">
+          <button class="icon-btn mobile-only" id="menuBtn">☰</button>
+          <div class="active-avatar" id="activeAvatar">🏠</div>
+          <div>
+            <h2 id="activeTitle">লোড হচ্ছে...</h2>
+            <p id="activeSubtitle">সদস্য...</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <label class="toggle-pill" id="groupModeWrap" title="গ্রুপে সবাই একসাথে উত্তর দেবে নাকি শুধু @mention করা বন্ধু">
+            <input type="checkbox" id="allReplyToggle" checked />
+            <span>সবাই উত্তর দেবে</span>
+          </label>
+          <button class="icon-btn danger-hover" id="clearChatBtn" title="এই চ্যাট মুছুন">🗑️</button>
+        </div>
+      </header>
+
+      <div class="messages-container" id="messagesContainer">
+        <!-- Messages injected here -->
+      </div>
+
+      <!-- Quick Mentions for Groups -->
+      <div class="mention-bar" id="mentionBar"></div>
+
+      <footer class="chat-input-area">
+        <textarea id="messageInput" rows="1" placeholder="মেসেজ লিখুন... (গ্রুপে নির্দিষ্ট কাউকে ডাকতে @নাম ব্যবহার করুন)"></textarea>
+        <button id="sendBtn" class="send-btn">পাঠান ➤</button>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>⚙️ API Keys ও প্রোফাইল সেটিংস</h3>
+        <button class="icon-btn" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="info-banner">
+          🔒 আপনার সব API Key এবং চ্যাট হিস্ট্রি কেবল আপনার নিজের ব্রাউজারে (localStorage) সেভ থাকে—অন্য কোথাও যায় না।
+        </p>
+
+        <div class="form-group checkbox-group">
+          <label>
+            <input type="checkbox" id="fallbackModeInput" checked />
+            <strong>Single-Key Fallback চালু রাখুন:</strong> কোনো বন্ধুর নিজস্ব API Key না থাকলে আপনার দেওয়া অন্য ফ্রি Key দিয়ে সে উত্তর দেবে।
+          </label>
+        </div>
+
+        <hr />
+        <h4>১. Google AI Studio (Gemini - ফ্রি)</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Gemini API Key</label>
+            <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." />
+          </div>
+          <div class="form-group">
+            <label>Model ID</label>
+            <input type="text" id="geminiModelInput" value="gemini-3.5-flash-lite" />
+          </div>
+        </div>
+
+        <h4>২. Groq (ফ্রি দ্রুতগতির মডেল)</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Groq API Key</label>
+            <input type="password" id="groqKeyInput" placeholder="gsk_..." />
+          </div>
+          <div class="form-group">
+            <label>Model ID</label>
+            <input type="text" id="groqModelInput" value="openai/gpt-oss-120b" />
+          </div>
+        </div>
+
+        <h4>৩. OpenRouter (ফ্রি মাল্টি-মডেল)</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label>OpenRouter API Key</label>
+            <input type="password" id="openrouterKeyInput" placeholder="sk-or-v1-..." />
+          </div>
+          <div class="form-group">
+            <label>Model ID</label>
+            <input type="text" id="openrouterModelInput" value="openrouter/free" />
+          </div>
+        </div>
+
+        <hr />
+        <h4>৪. কাস্টম বন্ধু / ভাবি প্রোফাইল</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label>নাম</label>
+            <input type="text" id="vabiNameInput" value="ভাবি" />
+          </div>
+          <div class="form-group">
+            <label>কোন API ব্যবহার করবে?</label>
+            <select id="vabiProviderInput">
+              <option value="auto">Auto (যেকোনো ফ্রি Key)</option>
+              <option value="gemini">Gemini</option>
+              <option value="groq">Groq</option>
+              <option value="openrouter">OpenRouter</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ছবি আপলোড করুন (ম্যানুয়াল প্রোফাইল পিকচার)</label>
+          <div class="avatar-upload-row">
+            <img id="vabiAvatarPreview" class="avatar-preview hidden" alt="Preview" />
+            <input type="file" id="vabiAvatarInput" accept="image/*" />
+            <button type="button" class="secondary-btn" id="resetVabiAvatarBtn">রিসেট</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ব্যক্তিত্ব ও কথাবার্তার ধরন (শালীন ও সুস্থ সীমার মধ্যে)</label>
+          <textarea id="vabiPersonaInput" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="primary-btn" id="saveSettingsBtn">সেভ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
